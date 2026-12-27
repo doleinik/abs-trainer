@@ -2,7 +2,7 @@
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Прес щодня</title>
-<meta name="claude:search" content="Тренажер пресу вдома: тижнева програма вправ з анімаціями і таблицею, де відмічають виконані кола. Є таймер відпочинку, серія днів і календар за п'ять тижнів. Жовтий екран з ілюстраціями, що показують початок і кінець руху. Ab workout tracker, habit tracker.">
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16140e);--ink:light-dark(#17140c,#f7f2e2);--dim:light-dark(#625c4b,#b9b19a);--line:light-dark(#ddd6c2,#3c372a);--mat:light-dark(#ffd02e,#e9b800);--red:light-dark(#d92b1c,#ff6a57)}
@@ -25,13 +25,22 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}button:disa
 #week [aria-pressed=true]{background:#17140c;color:#ffd02e}#week .full b::after{content:" ✓"}
 .now{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:14px}.now div{flex:1 1 260px}
 .now span{display:block;max-width:60ch;margin:6px 0 12px}
-#fig{position:relative;flex:0 1 380px;width:100%;aspect-ratio:1;max-height:64vh;margin:auto;padding:0;border:0;border-radius:18px;overflow:hidden;background:#dcf2fc}
-#fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#f1{opacity:0;transition:opacity .22s}#fig.pk #f1{opacity:1}
+#fig{position:relative;flex:0 1 480px;width:100%;aspect-ratio:4/3;max-height:64vh;margin:auto;padding:0;border:0;border-radius:18px;overflow:hidden;background:#dcf2fc}
+#fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#ececea}#f1{opacity:0;transition:opacity .22s}#fig.pk #f1{opacity:1}
 </style>
+<style>
+#gate{min-height:100vh;min-height:100dvh;background:#ffd02e;color:#17140c;display:grid;place-content:center;padding:24px}
+#gate form{width:min(340px,100vw - 48px)}#gate h1{font-size:34px;margin-bottom:22px}#gate label{display:block;font-weight:600;margin:12px 0 4px}
+#gate input{font:inherit;width:100%;min-height:48px;padding:8px 12px;border:1.5px solid #17140c;border-radius:10px;background:#fff;color:#17140c}
+#gate button{width:100%;margin-top:18px;min-height:48px;background:#17140c;color:#ffd02e;font-weight:600}#msg{margin-top:12px;min-height:3em}
+[hidden]{display:none!important}
+</style>
+<main id="gate"><form id="in" hidden><h1>Прес щодня</h1><label for="email">Пошта</label><input id="email" type="email" required autocomplete="username"><label for="pw">Пароль</label><input id="pw" type="password" required autocomplete="current-password"><button id="send">Увійти</button><p id="msg" role="status"></p></form></main>
+<div id="app" hidden>
 <div class="top"><div class="in">
 <div class="head"><h1>Прес щодня</h1><p><b id="streak">0</b><br>серія, днів</p></div>
 <div id="week"></div>
-<div class="now"><button id="fig" aria-label="Змінити позу"><img id="f0" alt=""><img id="f1" alt=""></button><div><h2 id="nm"></h2><span id="tip"></span><button id="play">Пауза</button></div></div>
+<div class="now"><button id="fig" aria-label="Пауза або відтворення"><img id="f0" alt=""><img id="f1" alt=""><video id="vd" muted loop playsinline preload="auto" aria-hidden="true"></video></button><div><h2 id="nm"></h2><span id="tip"></span><button id="play">Пауза</button></div></div>
 </div></div>
 <style>
 .main{padding-top:24px;padding-bottom:24px}.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
@@ -40,13 +49,11 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}button:disa
 table{width:100%;border-collapse:collapse}th{font-weight:600;font-size:14px;color:var(--dim);padding:4px 0}
 th:first-child{text-align:left}td{border-top:1px solid var(--line);padding:7px 0;text-align:center}
 td:first-child{text-align:left}td:not(:first-child),th:not(:first-child){width:52px}
-.ex{border:0;padding:4px 8px 4px 0;text-align:left;width:100%;line-height:1.3}.ex{display:flex;gap:10px;align-items:center}.ex img{width:52px;height:52px;border-radius:9px;flex:none}.ex small{display:block;font-size:14px;color:var(--dim)}
+.ex{border:0;padding:4px 8px 4px 0;text-align:left;width:100%;line-height:1.3}.ex{display:flex;gap:10px;align-items:center}.ex img{width:56px;height:56px;object-fit:cover;border-radius:9px;flex:none}.ex small{display:block;font-size:14px;color:var(--dim)}
 .ex[aria-pressed=true] b{color:var(--red);text-decoration:underline;text-underline-offset:4px}
 .ck{width:44px;height:44px;padding:0;border-color:var(--dim);font-size:22px;line-height:1}
 .ck[aria-checked=true]{background:var(--red);border-color:var(--red);color:var(--bg)}
-#in{margin-top:16px}#in label{font-weight:600}#in div{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-#email{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--dim);border-radius:10px;min-height:44px;padding:6px 12px;flex:1 1 200px;max-width:340px}
-#me{margin-top:12px;overflow-wrap:anywhere}[hidden]{display:none!important}
+#me{margin-top:12px;overflow-wrap:anywhere}
 .timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}#clock{font:600 32px Unbounded,sans-serif;min-width:92px;font-variant-numeric:tabular-nums}
 </style>
 <main class="in main">
@@ -54,7 +61,6 @@ td:first-child{text-align:left}td:not(:first-child),th:not(:first-child){width:5
 <table><thead id="th"></thead><tbody id="tb"></tbody></table>
 <div class="timer"><span id="clock" role="timer">0:00</span><button id="hold">Вправа</button><button data-s="20">Відпочинок 20 с</button><button data-s="75">Між колами 75 с</button><button id="stop">Стоп</button></div>
 <p class="note" id="save" style="margin-top:12px"></p>
-<form id="in"><label for="email">Увійди, щоб серія була на всіх пристроях</label><div><input id="email" type="email" required autocomplete="email" placeholder="Твоя пошта"><button id="send">Надіслати посилання</button></div><p class="note" id="msg" role="status"></p></form>
 <p id="me" hidden><span id="who"></span> <button id="out">Вийти</button></p>
 </main>
 <style>
@@ -69,28 +75,32 @@ ul{padding-left:20px;margin:10px 0 0}li{margin:5px 0}
 <div><h2>П'ять тижнів</h2><div id="cal"></div><p class="note">Що вище заливка, то більше кіл зроблено. Натисни на день, щоб відкрити його.</p></div>
 <div><h2>Як додавати навантаження</h2><ul><li>Тижні 1–2: 2–3 кола, як у таблиці</li><li>Тижні 3–4: +2–3 повторення або +10 с до планок</li><li>Тижні 5–6: 4 кола</li><li>Далі: повільніше або з вагою в руках</li></ul>
 <p class="note" style="margin-top:12px">Притискай поперек до підлоги, видихай на зусиллі. Заболіла спина чи шия – припини вправу.</p></div>
-</div><p class="note" style="margin-top:28px">Ілюстрації: Exercise data by <a href="https://repdb.co" style="color:inherit">RepDB (repdb.co)</a></p></section>
+</div><p class="note" style="margin-top:28px">3D-анімації: <a href="https://github.com/webmatehq/free-exercise-3d" style="color:inherit">free-exercise-3d</a> (CC0). Ілюстрації: Exercise data by <a href="https://repdb.co" style="color:inherit">RepDB (repdb.co)</a></p></section>
+</div>
 <script src="lib/supabase-2.121.0.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
 // [назва, підказка, кількість, утримання в секундах?, кадри, суфікс дози]
 const two=n=>[n+'-start',n+'-peak'],X={
-crunch:['Скручування','Відривай лише лопатки, поперек лишається на підлозі.',15,0,two('crunches')],
-situp:['Підйом корпуса','Піднімайся плавно, без ривка, і повільно опускайся.',10,0,two('sit-ups')],
-cross:['Перехресні скручування','Лікоть до протилежного коліна, сторони по черзі.',10,0,two('cross-body-crunch'),' на бік'],
-plank:['Планка','Тіло – пряма лінія, живіт і сідниці напружені.',30,1,['plank-main']],
-rev:['Зворотні скручування','Підтягни коліна до грудей і відірви таз.',12,0,two('reverse-crunches')],
-raise:['Підйом ніг лежачи','Опускай повільно, доки поперек притиснутий.',10,0,two('lying-leg-raise')],
+crunch:['Скручування','Відривай лише лопатки, поперек лишається на підлозі.',15,0,[]],
+situp:['Підйом корпуса','Піднімайся плавно, без ривка, і повільно опускайся.',10,0,[]],
+toe:['Дотягування до носків','Ноги вгору, тягнися руками до стоп.',12,0,[]],
+plank:['Планка','Тіло – пряма лінія, живіт і сідниці напружені.',30,1,[]],
+rev:['Зворотні скручування','Підтягни коліна до грудей і відірви таз.',12,0,[]],
+raise:['Підйом ніг лежачи','Роби лежачи на підлозі, лава не потрібна. Опускай, доки поперек притиснутий.',10,0,[]],
 sciss:['«Ножиці»','Ноги прямі, по 10 на кожну. Важко – підніми їх вище.',20,0,two('scissor-kicks')],
-bug:['«Мертвий жук»','Випрямляй протилежні руку й ногу, поперек на підлозі.',10,0,two('dead-bug'),' на бік'],
-bike:['«Велосипед»','Лікоть до протилежного коліна, без ривків.',12,0,two('bicycle-crunch'),' на бік'],
-twist:['Російські скручування','Повертай плечі, а не тільки руки: ліворуч і праворуч.',12,0,two('russian-twist'),' на бік'],
-heel:['Дотягування до п\'ят','Лопатки підняті, тягнися рукою до п\'яти збоку.',15,0,two('heel-touches'),' на бік'],
-sidep:['Бічна планка','Лікоть під плечем, таз не провисає.',25,1,['side-plank-main'],' на бік'],
+bug:['«Мертвий жук»','Випрямляй протилежні руку й ногу, поперек на підлозі.',10,0,[],' на бік'],
+bike:['«Велосипед»','Лікоть до протилежного коліна, без ривків.',12,0,[],' на бік'],
+twist:['Російські скручування','Повертай плечі, а не тільки руки: ліворуч і праворуч.',12,0,[],' на бік'],
+heel:['Дотягування до п\'ят','Лопатки підняті, тягнися рукою до п\'яти збоку.',15,0,[],' на бік'],
+sidep:['Бічна планка','Лікоть під плечем, таз не провисає.',25,1,[],' на бік'],
 cat:['«Кішка-корова»','Округли спину на видиху, прогнись на вдиху.',10,0,['cat-cow-main','cat-stretch-main']],
 cobra:['Розтяжка «кобра»','Таз на підлозі, плечі вниз, тягнися грудьми вперед.',30,1,['cobra-stretch-main']]};
 const src=n=>'img/'+n+'.webp';
-const P=[['Верхній прес',['crunch','situp','cross','plank']],['Нижній прес',['rev','raise','sciss','bug']],['Бічні м\'язи',['bike','twist','heel','sidep']]];
+// 3D-відео; де його немає, показуємо ілюстрації
+const VID={crunch:'crunch',situp:'sit-up',toe:'toe-toucher',plank:'plank',rev:'reverse-crunch',raise:'lying-leg-raise',bug:'dead-bug',bike:'bicycle-crunch',twist:'russian-twist',heel:'alternating-heel-touch',sidep:'side-plank'};
+const thumb=i=>VID[i]?'anim/'+VID[i]+'.webp':src(X[i][4].at(-1));
+const P=[['Верхній прес',['crunch','situp','toe','plank']],['Нижній прес',['rev','raise','sciss','bug']],['Бічні м\'язи',['bike','twist','heel','sidep']]];
 const EASY=['Легкий день, одне коло',['cat','bug','plank','cobra'],{bug:'8 на бік',plank:'2 × 20 с',cobra:'30 с'}];
 const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
 const day=d=>(d.getDay()+6)%7,plan=d=>day(d)==6?EASY:P[day(d)%3];
@@ -115,7 +125,7 @@ function draw(){
  $('rounds').innerHTML=day(sel)==6?'':'Кіл: '+[2,3,4].map(k=>`<button data-r="${k}" aria-pressed="${k==n}">${k}</button>`).join('');
  const cols=[...Array(n).keys()];
  $('th').innerHTML='<tr><th>Вправа</th>'+cols.map(k=>`<th>${k+1}</th>`).join('')+'</tr>';
- $('tb').innerHTML=pl[1].map(i=>`<tr><td><button class="ex" data-x="${i}" aria-pressed="${i==ex}"><img src="${src(X[i][4].at(-1))}" alt=""><span><b>${X[i][0]}</b><small>${dose(i,pl)}</small></span></button></td>`+cols.map(k=>{const on=!!l?.s?.[i]?.[k];return`<td><button class="ck" role="checkbox" id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-checked="${on}" aria-label="${X[i][0]}, коло ${k+1}" ${fut?'disabled':''}>${on?'✓':''}</button></td>`}).join('')+'</tr>').join('');
+ $('tb').innerHTML=pl[1].map(i=>`<tr><td><button class="ex" data-x="${i}" aria-pressed="${i==ex}"><img src="${thumb(i)}" alt=""><span><b>${X[i][0]}</b><small>${dose(i,pl)}</small></span></button></td>`+cols.map(k=>{const on=!!l?.s?.[i]?.[k];return`<td><button class="ck" role="checkbox" id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-checked="${on}" aria-label="${X[i][0]}, коло ${k+1}" ${fut?'disabled':''}>${on?'✓':''}</button></td>`}).join('')+'</tr>').join('');
  $('nm').textContent=X[ex][0];$('tip').textContent=dose(ex,pl)+'. '+X[ex][1];
  $('hold').hidden=!X[ex][3];$('hold').textContent='Вправа '+secs(ex,pl)+' с';
  let s=0,d=part(now)==1?now:add(now,-1);while(part(d)==1){s++;d=add(d,-1)}$('streak').textContent=s;
@@ -137,14 +147,17 @@ async function sync(){
 function mark(k){log[k].t=Date.now();const ok=local();if(uid)sync();else status(ok?'Відмітки зберігаються лише в цьому браузері.':'Браузер не дозволяє зберігати відмітки.')}
 const entry=()=>log[key(sel)]=log[key(sel)]?JSON.parse(JSON.stringify(log[key(sel)])):{n:rounds(sel),s:{}};
 
-// анімація: дві пози по черзі
-let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,beat;
-const flip=()=>{if(X[ex][4][1])$('fig').classList.toggle('pk')};
-const run=()=>{clearInterval(beat);$('play').textContent=on?'Пауза':'Відтворити';if(on)beat=setInterval(flip,1100)};
-function show(){const f=X[ex][4],a=src(f[0]),b=src(f[1]||f[0]);
- if($('f0').getAttribute('src')!=a){$('fig').classList.remove('pk');$('f0').src=a;$('f1').src=b;$('f0').alt=X[ex][0];run()}
- $('play').hidden=!f[1]}
-$('play').onclick=()=>{on=!on;run()};$('fig').onclick=()=>{on=false;run();flip()};
+// анімація: 3D-відео або дві ілюстрації по черзі
+let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,beat,shown;
+const vd=$('vd'),flip=()=>{if(X[ex][4][1])$('fig').classList.toggle('pk')};
+const run=()=>{clearInterval(beat);$('play').textContent=on?'Пауза':'Відтворити';
+ if(VID[ex]){if(on&&!$('app').hidden)vd.play()?.catch(e=>{if(e.name=='NotAllowedError'){on=false;$('play').textContent='Відтворити'}});else vd.pause()}
+ else{vd.pause();if(on)beat=setInterval(flip,1100)}};
+function show(){if(shown==ex)return;shown=ex;const v=VID[ex],f=X[ex][4];vd.hidden=!v;$('f0').hidden=$('f1').hidden=!!v;
+ if(v){vd.poster='anim/'+v+'.webp';vd.src='anim/'+v+'.mp4'}
+ else{$('fig').classList.remove('pk');$('f0').src=src(f[0]);$('f1').src=src(f[1]||f[0]);$('f0').alt=X[ex][0]}
+ $('play').hidden=!v&&!f[1];run()}
+$('play').onclick=$('fig').onclick=()=>{on=!on;run()};
 const pick=i=>{ex=i;draw();show()};
 
 // таймер
@@ -160,24 +173,25 @@ $('rounds').onclick=e=>{const b=e.target.closest('button');if(!b)return;R=+b.dat
 $('tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return pick(b.dataset.x);
  const{i,k}=b.dataset,l=entry(),a=l.s[i]=[...(l.s[i]||[0,0,0,0])];a[k]=a[k]?0:1;ex=i;mark(key(sel));draw();show();$(`c-${i}-${k}`)?.focus({preventScroll:true})};
 
-draw();show();run();status('Відмітки зберігаються лише в цьому браузері.');
+draw();show();
 function account(u){
- const id=u?.id||null;$('in').hidden=!!id;$('me').hidden=!id;$('who').textContent=u?.email||'';
+ const id=u?.id||null;$('who').textContent=u?.email||'';
+ $('in').hidden=!!id;$('gate').hidden=!!id;$('app').hidden=!id;
  if(id==uid)return;uid=id;
- if(!id)return status('Відмітки зберігаються лише в цьому браузері.');
- try{const was=localStorage.getItem('abs-user');if(was&&was!=id)log={};localStorage.setItem('abs-user',id)}catch{}
- status('Завантажую відмітки…');sync()}
-$('in').onsubmit=async e=>{e.preventDefault();const b=$('send');b.disabled=true;$('msg').textContent='Надсилаю…';
- try{const{error}=await db.auth.signInWithOtp({email:$('email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});
-  $('msg').textContent=!error?'Лист надіслано. Відкрий посилання з нього на цьому пристрої.':error.status==429?'Забагато листів. Спробуй за годину.':'Не вдалося надіслати лист: '+error.message}
+ if(!id){vd.pause();log={};draw();return}
+ try{const was=localStorage.getItem('abs-user');log=was&&was!=id?{}:JSON.parse(localStorage.getItem('abs-log')||'{}');localStorage.setItem('abs-user',id)}catch{}
+ draw();run();status('Завантажую відмітки…');sync()}
+$('in').onsubmit=async e=>{e.preventDefault();const b=$('send');b.disabled=true;$('msg').textContent='Входжу…';
+ try{const{error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+  $('msg').textContent=!error?'':error.code=='invalid_credentials'?'Неправильна пошта або пароль.':error.status==429?'Забагато спроб. Зачекай кілька хвилин.':'Не вдалося увійти: '+error.message;
+  if(!error)$('pw').value=''}
  catch{$('msg').textContent='Немає зв\'язку. Спробуй ще раз.'}
  b.disabled=false};
 $('out').onclick=()=>db.auth.signOut({scope:'local'});
 if(window.supabase){
- // публічний ключ: доступ до даних обмежують правила RLS у базі
+ // публічний ключ: доступ до даних обмежують правила RLS, реєстрацію блокує тригер у базі
  db=supabase.createClient('https://fwfwuyxbmntqaxoabuyj.supabase.co','sb_publishable_WuaS8xs9-CSmV1Hm-0KbhA_ghryroht');
- if(/error_description=/.test(location.hash)){$('msg').textContent='Посилання вже недійсне. Надішли собі нове.'}
  db.auth.onAuthStateChange((_,s)=>setTimeout(()=>account(s?.user),0));
- addEventListener('online',sync);document.addEventListener('visibilitychange',()=>document.hidden||sync());
-}else $('in').hidden=true;
+ addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(uid&&on)run()}});
+}else{$('in').hidden=false;$('msg').textContent='Не завантажився модуль входу. Онови сторінку.'}
 }</script></body></html>
