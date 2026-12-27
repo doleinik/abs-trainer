@@ -2,7 +2,7 @@
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Прес щодня</title>
-<meta name="claude:search" content="Тренажер пресу вдома: тижнева програма вправ з анімаціями і таблицею, де відмічають виконані кола. Є таймер відпочинку, серія днів і календар за п'ять тижнів. Жовтий екран з анімованою фігурою. Ab workout tracker, habit tracker.">
+<meta name="claude:search" content="Тренажер пресу вдома: тижнева програма вправ з анімаціями і таблицею, де відмічають виконані кола. Є таймер відпочинку, серія днів і календар за п'ять тижнів. Жовтий екран з ілюстраціями, що показують початок і кінець руху. Ab workout tracker, habit tracker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16140e);--ink:light-dark(#17140c,#f7f2e2);--dim:light-dark(#625c4b,#b9b19a);--line:light-dark(#ddd6c2,#3c372a);--mat:light-dark(#ffd02e,#e9b800);--red:light-dark(#d92b1c,#ff6a57)}
@@ -23,15 +23,15 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}button:disa
 #week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0 4px}
 #week button{padding:4px 0;border-color:#17140c55;line-height:1.2;font-size:14px}#week b{display:block;font-size:17px}
 #week [aria-pressed=true]{background:#17140c;color:#ffd02e}#week .full b::after{content:" ✓"}
-#fig{display:block;width:100%;height:clamp(190px,42vw,360px)}
-.now{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.now div{flex:1 1 260px}
-.now span{display:block;font-size:15px;max-width:60ch}
+.now{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:14px}.now div{flex:1 1 260px}
+.now span{display:block;max-width:60ch;margin:6px 0 12px}
+#fig{position:relative;flex:0 1 380px;width:100%;aspect-ratio:1;max-height:64vh;margin:auto;padding:0;border:0;border-radius:18px;overflow:hidden;background:#dcf2fc}
+#fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#f1{opacity:0;transition:opacity .22s}#fig.pk #f1{opacity:1}
 </style>
 <div class="top"><div class="in">
 <div class="head"><h1>Прес щодня</h1><p><b id="streak">0</b><br>серія, днів</p></div>
 <div id="week"></div>
-<svg id="fig" viewBox="30 48 260 130" role="img" aria-label="Анімація вправи"></svg>
-<div class="now"><div><h2 id="nm"></h2><span id="tip"></span></div><button id="play">Пауза</button></div>
+<div class="now"><button id="fig" aria-label="Змінити позу"><img id="f0" alt=""><img id="f1" alt=""></button><div><h2 id="nm"></h2><span id="tip"></span><button id="play">Пауза</button></div></div>
 </div></div>
 <style>
 .main{padding-top:24px;padding-bottom:24px}.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}button:disa
 table{width:100%;border-collapse:collapse}th{font-weight:600;font-size:14px;color:var(--dim);padding:4px 0}
 th:first-child{text-align:left}td{border-top:1px solid var(--line);padding:7px 0;text-align:center}
 td:first-child{text-align:left}td:not(:first-child),th:not(:first-child){width:52px}
-.ex{border:0;padding:4px 8px 4px 0;text-align:left;width:100%;line-height:1.3}.ex small{display:block;font-size:14px;color:var(--dim)}
+.ex{border:0;padding:4px 8px 4px 0;text-align:left;width:100%;line-height:1.3}.ex{display:flex;gap:10px;align-items:center}.ex img{width:52px;height:52px;border-radius:9px;flex:none}.ex small{display:block;font-size:14px;color:var(--dim)}
 .ex[aria-pressed=true] b{color:var(--red);text-decoration:underline;text-underline-offset:4px}
 .ck{width:44px;height:44px;padding:0;border-color:var(--dim);font-size:22px;line-height:1}
 .ck[aria-checked=true]{background:var(--red);border-color:var(--red);color:var(--bg)}
@@ -64,35 +64,35 @@ ul{padding-left:20px;margin:10px 0 0}li{margin:5px 0}
 <div><h2>П'ять тижнів</h2><div id="cal"></div><p class="note">Що вище заливка, то більше кіл зроблено. Натисни на день, щоб відкрити його.</p></div>
 <div><h2>Як додавати навантаження</h2><ul><li>Тижні 1–2: 2–3 кола, як у таблиці</li><li>Тижні 3–4: +2–3 повторення або +10 с до планок</li><li>Тижні 5–6: 4 кола</li><li>Далі: повільніше або з вагою в руках</li></ul>
 <p class="note" style="margin-top:12px">Притискай поперек до підлоги, видихай на зусиллі. Заболіла спина чи шия – припини вправу.</p></div>
-</div></section>
+</div><p class="note" style="margin-top:28px">Ілюстрації: Exercise data by <a href="https://repdb.co" style="color:inherit">RepDB (repdb.co)</a></p></section>
 <script>{
 const $=i=>document.getElementById(i);
-// Поза: [стегно x, висота, хребет низ, хребет верх, голова, стегно A, гомілка A, стегно B, гомілка B, плече A, передпліччя A, плече B, передпліччя B]; кути в градусах
-const H=[100,230,100,230],HU=[62,192,62,192],K=[55,-60,55,-60],T=[90,0,90,0];
-const X={
-crunch:['Скручування','Відривай лише лопатки, поперек лишається на підлозі.','up',15,0,[[175,0,180,180,180,...K,...H],[175,0,176,148,138,...K,...HU]]],
-crunchup:['Скручування з піднятими ногами','Гомілки паралельно підлозі, коліна нерухомі.','up',12,0,[[175,0,180,180,180,...T,...H],[175,0,176,148,138,...T,...HU]]],
-toe:['Дотягування до носків','Ноги вгору, тягнися руками до стоп.','up',12,0,[[175,0,180,180,180,90,90,90,90,95,95,95,95],[175,0,172,140,125,90,90,90,90,47,47,47,47]]],
-plank:['Планка','Тіло – пряма лінія, живіт і сідниці напружені.','all',30,1,[[165,16,169,169,172,-11,-11,-11,-11,-90,180,-90,180],[165,19,172,167,170,-13,-13,-13,-13,-90,180,-90,180]]],
-rev:['Зворотні скручування','Підтягни коліна до грудей і відірви таз.','low',12,0,[[175,0,180,180,180,...T,-8,-8,-8,-8],[172,14,206,180,180,125,20,125,20,-8,-8,-8,-8]]],
-raise:['Підйом ніг лежачи','Опускай повільно, доки поперек притиснутий.','low',10,0,[[175,0,180,180,180,7,7,7,7,0,0,0,0],[175,0,180,180,180,88,88,88,88,0,0,0,0]]],
-sciss:['«Ножиці»','Ноги прямі, по 10 на кожну. Важко – підніми їх вище.','low',20,0,[[175,0,180,180,180,42,42,12,12,0,0,0,0],[175,0,180,180,180,12,12,42,42,0,0,0,0]]],
-bug:['«Мертвий жук»','Випрямляй протилежні руку й ногу, поперек на підлозі.','low',10,0,[[175,0,180,180,180,...T,90,90,90,90],[175,0,180,180,180,12,12,90,0,90,90,168,168],[175,0,180,180,180,...T,90,90,90,90],[175,0,180,180,180,90,0,12,12,168,168,90,90]],' на бік'],
-bike:['«Велосипед»','Лікоть до протилежного коліна, без ривків.','side',12,0,[[175,0,174,148,138,122,10,18,18,...HU],[175,0,174,148,138,18,18,122,10,...HU]],' на бік'],
-twist:['Російські скручування','Повертай плечі, а не тільки руки: ліворуч і праворуч.','side',12,0,[[160,0,122,112,100,48,-30,48,-30,-25,5,-25,5],[160,0,122,112,100,48,-30,48,-30,-75,-60,-75,-60]],' на бік'],
-heel:['Дотягування до п\'ят','Лопатки підняті, тягнися рукою до п\'яти збоку.','side',15,0,[[175,0,176,158,145,65,-110,65,-110,-10,-6,15,-45],[175,0,176,158,145,65,-110,65,-110,15,-45,-10,-6]],' на бік'],
-sidep:['Бічна планка','Лікоть під плечем, таз не провисає.','side',25,1,[[165,16,169,169,169,-11,-11,-11,-11,90,90,-90,180],[165,19,172,167,168,-13,-13,-13,-13,90,90,-90,180]],' на бік'],
-cat:['«Кішка-корова»','Округли спину на видиху, прогнись на вдиху.','all',10,0,[[185,45,150,195,225,-90,0,-90,0,-90,-90,-90,-90],[185,45,195,150,140,-90,0,-90,0,-90,-90,-90,-90]]],
-cobra:['Розтяжка «кобра»','Таз на підлозі, плечі вниз, тягнися грудьми вперед.','all',30,1,[[175,0,180,180,180,0,0,0,0,30,205,30,205],[175,0,165,130,105,0,0,0,0,-50,-150,-50,-150]]]};
-const P=[['Верхній прес',['crunch','crunchup','toe','plank']],['Нижній прес',['rev','raise','sciss','bug']],['Бічні м\'язи',['bike','twist','heel','sidep']]];
+// [назва, підказка, кількість, утримання в секундах?, кадри, суфікс дози]
+const two=n=>[n+'-start',n+'-peak'],X={
+crunch:['Скручування','Відривай лише лопатки, поперек лишається на підлозі.',15,0,two('crunches')],
+situp:['Підйом корпуса','Піднімайся плавно, без ривка, і повільно опускайся.',10,0,two('sit-ups')],
+cross:['Перехресні скручування','Лікоть до протилежного коліна, сторони по черзі.',10,0,two('cross-body-crunch'),' на бік'],
+plank:['Планка','Тіло – пряма лінія, живіт і сідниці напружені.',30,1,['plank-main']],
+rev:['Зворотні скручування','Підтягни коліна до грудей і відірви таз.',12,0,two('reverse-crunches')],
+raise:['Підйом ніг лежачи','Опускай повільно, доки поперек притиснутий.',10,0,two('lying-leg-raise')],
+sciss:['«Ножиці»','Ноги прямі, по 10 на кожну. Важко – підніми їх вище.',20,0,two('scissor-kicks')],
+bug:['«Мертвий жук»','Випрямляй протилежні руку й ногу, поперек на підлозі.',10,0,two('dead-bug'),' на бік'],
+bike:['«Велосипед»','Лікоть до протилежного коліна, без ривків.',12,0,two('bicycle-crunch'),' на бік'],
+twist:['Російські скручування','Повертай плечі, а не тільки руки: ліворуч і праворуч.',12,0,two('russian-twist'),' на бік'],
+heel:['Дотягування до п\'ят','Лопатки підняті, тягнися рукою до п\'яти збоку.',15,0,two('heel-touches'),' на бік'],
+sidep:['Бічна планка','Лікоть під плечем, таз не провисає.',25,1,['side-plank-main'],' на бік'],
+cat:['«Кішка-корова»','Округли спину на видиху, прогнись на вдиху.',10,0,['cat-cow-main','cat-stretch-main']],
+cobra:['Розтяжка «кобра»','Таз на підлозі, плечі вниз, тягнися грудьми вперед.',30,1,['cobra-stretch-main']]};
+const src=n=>'img/'+n+'.webp';
+const P=[['Верхній прес',['crunch','situp','cross','plank']],['Нижній прес',['rev','raise','sciss','bug']],['Бічні м\'язи',['bike','twist','heel','sidep']]];
 const EASY=['Легкий день, одне коло',['cat','bug','plank','cobra'],{bug:'8 на бік',plank:'2 × 20 с',cobra:'30 с'}];
 const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
 const day=d=>(d.getDay()+6)%7,plan=d=>day(d)==6?EASY:P[day(d)%3];
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const today=()=>add(new Date(),0);
-const dose=(id,pl)=>pl[2]?.[id]||(id=='sidep'?'20–30':X[id][3])+(X[id][4]?' с':'')+(X[id][6]||'');
-const secs=(id,pl)=>id=='plank'&&pl[2]?20:X[id][3];
+const dose=(id,pl)=>pl[2]?.[id]||(id=='sidep'?'20–30':X[id][2])+(X[id][3]?' с':'')+(X[id][5]||'');
+const secs=(id,pl)=>id=='plank'&&pl[2]?20:X[id][2];
 
 let log={},R=3,sel=today(),ex,dirty=new Set,db=null,uid,busy=false;
 try{log=JSON.parse(localStorage.getItem('abs-log')||'{}');R=+localStorage.getItem('abs-rounds')||3}catch{}
@@ -109,9 +109,9 @@ function draw(){
  $('rounds').innerHTML=day(sel)==6?'':'Кіл: '+[2,3,4].map(k=>`<button data-r="${k}" aria-pressed="${k==n}">${k}</button>`).join('');
  const cols=[...Array(n).keys()];
  $('th').innerHTML='<tr><th>Вправа</th>'+cols.map(k=>`<th>${k+1}</th>`).join('')+'</tr>';
- $('tb').innerHTML=pl[1].map(i=>`<tr><td><button class="ex" data-x="${i}" aria-pressed="${i==ex}"><b>${X[i][0]}</b><small>${dose(i,pl)}</small></button></td>`+cols.map(k=>{const on=!!l?.s?.[i]?.[k];return`<td><button class="ck" role="checkbox" id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-checked="${on}" aria-label="${X[i][0]}, коло ${k+1}" ${fut?'disabled':''}>${on?'✓':''}</button></td>`}).join('')+'</tr>').join('');
+ $('tb').innerHTML=pl[1].map(i=>`<tr><td><button class="ex" data-x="${i}" aria-pressed="${i==ex}"><img src="${src(X[i][4].at(-1))}" alt=""><span><b>${X[i][0]}</b><small>${dose(i,pl)}</small></span></button></td>`+cols.map(k=>{const on=!!l?.s?.[i]?.[k];return`<td><button class="ck" role="checkbox" id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-checked="${on}" aria-label="${X[i][0]}, коло ${k+1}" ${fut?'disabled':''}>${on?'✓':''}</button></td>`}).join('')+'</tr>').join('');
  $('nm').textContent=X[ex][0];$('tip').textContent=dose(ex,pl)+'. '+X[ex][1];
- $('hold').hidden=!X[ex][4];$('hold').textContent='Вправа '+secs(ex,pl)+' с';
+ $('hold').hidden=!X[ex][3];$('hold').textContent='Вправа '+secs(ex,pl)+' с';
  let s=0,d=part(now)==1?now:add(now,-1);while(part(d)==1){s++;d=add(d,-1)}$('streak').textContent=s;
  const c0=add(now,-day(now)-28);
  $('cal').innerHTML=DN.map(t=>`<span>${t}</span>`).join('')+[...Array(35).keys()].map(i=>{const d=add(c0,i),p=Math.round(part(d)*100);return`<button data-c="${i}" style="--p:${p}%" class="${p>50?'hot':''} ${key(d)==key(sel)?'sel':''}" aria-label="${d.toLocaleDateString('uk-UA')}: ${p}%" ${d>now?'disabled':''}>${d.getDate()}</button>`}).join('');
@@ -126,26 +126,15 @@ async function flush(){
 function mark(k){dirty.add(k);const ok=local();if(db)flush();else status(ok?'Відмітки зберігаються в цьому браузері.':'Браузер не дозволяє зберігати відмітки.')}
 const entry=()=>log[key(sel)]=log[key(sel)]?JSON.parse(JSON.stringify(log[key(sel)])):{n:rounds(sel),s:{}};
 
-// анімація
-const poses=()=>X[ex][5];let t=0,last=0,on=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-const NS='http://www.w3.org/2000/svg',el={};
-const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);$('fig').append(e);return e};
-mk('rect',{x:-400,y:171,width:1200,height:9,fill:'#17140c'});
-for(const[k,c,w]of[['bB','#8a6c00',10],['aB','#8a6c00',8],['t','#17140c',17],['z','#d92b1c',9],['bA','#17140c',11],['aA','#3d3622',8]])el[k]=mk('path',{fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'});
-el.h=mk('circle',{r:11,fill:'#17140c'});
-function pose(p){
- const go=([x,y],a,l)=>[x+l*Math.cos(a*Math.PI/180),y-l*Math.sin(a*Math.PI/180)],L=a=>'M'+a.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
- const h=[p[0],163-p[1]],m=go(h,p[2],32),s=go(m,p[3],32),hd=go(s,p[4],21),z=X[ex][2];
- const leg=(a,b)=>{const k=go(h,a,44);return[h,k,go(k,b,42)]},arm=(a,b)=>{const k=go(s,a,28);return[s,k,go(k,b,26)]};
- el.t.setAttribute('d',L([h,m,s]));el.z.setAttribute('d',L(z=='up'?[m,s]:z=='low'?[h,m]:[h,m,s]));
- el.bA.setAttribute('d',L(leg(p[5],p[6])));el.bB.setAttribute('d',L(leg(p[7],p[8])));
- el.aA.setAttribute('d',L(arm(p[9],p[10])));el.aB.setAttribute('d',L(arm(p[11],p[12])));
- el.h.setAttribute('cx',hd[0]);el.h.setAttribute('cy',hd[1])}
-function show(){const f=poses(),i=Math.floor(t)%f.length,u=Math.min(1,(t%1)*1.25),e=u*u*(3-2*u),a=f[i],b=f[(i+1)%f.length];pose(a.map((v,j)=>v+(b[j]-v)*e))}
-function loop(n){if(!on)return;t+=Math.max(0,Math.min(50,n-last))/1300;last=n;show();requestAnimationFrame(loop)}
-const run=()=>{$('play').textContent=on?'Пауза':'Відтворити';if(on){last=performance.now();requestAnimationFrame(loop)}else show()};
-$('play').onclick=()=>{on=!on;run()};
-const pick=i=>{ex=i;t=on?0:1;draw();show()};
+// анімація: дві пози по черзі
+let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,beat;
+const flip=()=>{if(X[ex][4][1])$('fig').classList.toggle('pk')};
+const run=()=>{clearInterval(beat);$('play').textContent=on?'Пауза':'Відтворити';if(on)beat=setInterval(flip,1100)};
+function show(){const f=X[ex][4],a=src(f[0]),b=src(f[1]||f[0]);
+ if($('f0').getAttribute('src')!=a){$('fig').classList.remove('pk');$('f0').src=a;$('f1').src=b;$('f0').alt=X[ex][0];run()}
+ $('play').hidden=!f[1]}
+$('play').onclick=()=>{on=!on;run()};$('fig').onclick=()=>{on=false;run();flip()};
+const pick=i=>{ex=i;draw();show()};
 
 // таймер
 let end=0,tick;const clock=s=>$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
