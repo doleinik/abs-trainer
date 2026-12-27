@@ -44,6 +44,9 @@ td:first-child{text-align:left}td:not(:first-child),th:not(:first-child){width:5
 .ex[aria-pressed=true] b{color:var(--red);text-decoration:underline;text-underline-offset:4px}
 .ck{width:44px;height:44px;padding:0;border-color:var(--dim);font-size:22px;line-height:1}
 .ck[aria-checked=true]{background:var(--red);border-color:var(--red);color:var(--bg)}
+#in{margin-top:16px}#in label{font-weight:600}#in div{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#email{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--dim);border-radius:10px;min-height:44px;padding:6px 12px;flex:1 1 200px;max-width:340px}
+#me{margin-top:12px;overflow-wrap:anywhere}[hidden]{display:none!important}
 .timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}#clock{font:600 32px Unbounded,sans-serif;min-width:92px;font-variant-numeric:tabular-nums}
 </style>
 <main class="in main">
@@ -51,6 +54,8 @@ td:first-child{text-align:left}td:not(:first-child),th:not(:first-child){width:5
 <table><thead id="th"></thead><tbody id="tb"></tbody></table>
 <div class="timer"><span id="clock" role="timer">0:00</span><button id="hold">Вправа</button><button data-s="20">Відпочинок 20 с</button><button data-s="75">Між колами 75 с</button><button id="stop">Стоп</button></div>
 <p class="note" id="save" style="margin-top:12px"></p>
+<form id="in"><label for="email">Увійди, щоб серія була на всіх пристроях</label><div><input id="email" type="email" required autocomplete="email" placeholder="Твоя пошта"><button id="send">Надіслати посилання</button></div><p class="note" id="msg" role="status"></p></form>
+<p id="me" hidden><span id="who"></span> <button id="out">Вийти</button></p>
 </main>
 <style>
 .hist{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px}
@@ -65,6 +70,7 @@ ul{padding-left:20px;margin:10px 0 0}li{margin:5px 0}
 <div><h2>Як додавати навантаження</h2><ul><li>Тижні 1–2: 2–3 кола, як у таблиці</li><li>Тижні 3–4: +2–3 повторення або +10 с до планок</li><li>Тижні 5–6: 4 кола</li><li>Далі: повільніше або з вагою в руках</li></ul>
 <p class="note" style="margin-top:12px">Притискай поперек до підлоги, видихай на зусиллі. Заболіла спина чи шия – припини вправу.</p></div>
 </div><p class="note" style="margin-top:28px">Ілюстрації: Exercise data by <a href="https://repdb.co" style="color:inherit">RepDB (repdb.co)</a></p></section>
+<script src="lib/supabase-2.121.0.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
 // [назва, підказка, кількість, утримання в секундах?, кадри, суфікс дози]
@@ -94,7 +100,7 @@ const today=()=>add(new Date(),0);
 const dose=(id,pl)=>pl[2]?.[id]||(id=='sidep'?'20–30':X[id][2])+(X[id][3]?' с':'')+(X[id][5]||'');
 const secs=(id,pl)=>id=='plank'&&pl[2]?20:X[id][2];
 
-let log={},R=3,sel=today(),ex,dirty=new Set,db=null,uid,busy=false;
+let log={},R=3,sel=today(),ex,db=null,uid=null,busy=false,again=false;
 try{log=JSON.parse(localStorage.getItem('abs-log')||'{}');R=+localStorage.getItem('abs-rounds')||3}catch{}
 const local=()=>{try{localStorage.setItem('abs-log',JSON.stringify(log));localStorage.setItem('abs-rounds',R);return true}catch{return false}};
 const rounds=d=>day(d)==6?1:log[key(d)]?.n||R;
@@ -117,13 +123,18 @@ function draw(){
  $('cal').innerHTML=DN.map(t=>`<span>${t}</span>`).join('')+[...Array(35).keys()].map(i=>{const d=add(c0,i),p=Math.round(part(d)*100);return`<button data-c="${i}" style="--p:${p}%" class="${p>50?'hot':''} ${key(d)==key(sel)?'sel':''}" aria-label="${d.toLocaleDateString('uk-UA')}: ${p}%" ${d>now?'disabled':''}>${d.getDate()}</button>`}).join('');
 }
 const status=t=>$('save').textContent=t;
-async function flush(){
- if(!db||busy)return;busy=true;
- while(dirty.size){const k=[...dirty][0];dirty.delete(k);
-  try{await db.doc('data/users/'+uid+'/'+k).set(JSON.parse(JSON.stringify(log[k])));status('Збережено.')}
-  catch{dirty.add(k);status('Не вдалося зберегти онлайн. Відмітки є в цьому браузері.');break}}
- busy=false}
-function mark(k){dirty.add(k);const ok=local();if(db)flush();else status(ok?'Відмітки зберігаються в цьому браузері.':'Браузер не дозволяє зберігати відмітки.')}
+// Синхронізація: для кожного дня перемагає новіша відмітка (поле t)
+async function sync(){
+ if(!db||!uid)return;if(busy){again=true;return}busy=true;const me=uid;
+ try{
+  const{data,error}=await db.from('workout_days').select('day,data').limit(5000);if(error)throw error;if(uid!=me)return;
+  const srv={};for(const x of data){srv[x.day]=x.data.t||0;if(!log[x.day]||srv[x.day]>(log[x.day].t||0))log[x.day]=x.data}
+  const up=Object.keys(log).filter(k=>!(k in srv)||(log[k].t||0)>srv[k]).map(k=>({user_id:me,day:k,data:log[k]}));
+  if(up.length){const q=await db.from('workout_days').upsert(up);if(q.error)throw q.error}
+  local();draw();status('Збережено в базі.')
+ }catch{status('Немає зв\'язку з базою. Відмітки є в цьому браузері й синхронізуються пізніше.')}
+ finally{busy=false;if(again){again=false;sync()}}}
+function mark(k){log[k].t=Date.now();const ok=local();if(uid)sync();else status(ok?'Відмітки зберігаються лише в цьому браузері.':'Браузер не дозволяє зберігати відмітки.')}
 const entry=()=>log[key(sel)]=log[key(sel)]?JSON.parse(JSON.stringify(log[key(sel)])):{n:rounds(sel),s:{}};
 
 // анімація: дві пози по черзі
@@ -149,16 +160,24 @@ $('rounds').onclick=e=>{const b=e.target.closest('button');if(!b)return;R=+b.dat
 $('tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return pick(b.dataset.x);
  const{i,k}=b.dataset,l=entry(),a=l.s[i]=[...(l.s[i]||[0,0,0,0])];a[k]=a[k]?0:1;ex=i;mark(key(sel));draw();show();$(`c-${i}-${k}`)?.focus({preventScroll:true})};
 
-draw();show();run();status('Відмітки зберігаються в цьому браузері.');
-(async()=>{try{
- if(!window.claude?.use)return;
- const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
- uid=await u.id();if(!uid)return;
- d.collection('data/users/'+uid).onSnapshot(s=>{
-  if(s.metadata?.fromCache)return;
-  const seen=new Set;s.docs.forEach(x=>{seen.add(x.id);if(!dirty.has(x.id))log[x.id]=x.data()});
-  if(!db){db=d;for(const k in log)if(!seen.has(k))dirty.add(k)}
-  local();draw();status('Відмітки зберігаються у твоєму акаунті.');flush()
- },()=>status('Онлайн-збереження недоступне. Відмітки є в цьому браузері.'));
-}catch{}})();
+draw();show();run();status('Відмітки зберігаються лише в цьому браузері.');
+function account(u){
+ const id=u?.id||null;$('in').hidden=!!id;$('me').hidden=!id;$('who').textContent=u?.email||'';
+ if(id==uid)return;uid=id;
+ if(!id)return status('Відмітки зберігаються лише в цьому браузері.');
+ try{const was=localStorage.getItem('abs-user');if(was&&was!=id)log={};localStorage.setItem('abs-user',id)}catch{}
+ status('Завантажую відмітки…');sync()}
+$('in').onsubmit=async e=>{e.preventDefault();const b=$('send');b.disabled=true;$('msg').textContent='Надсилаю…';
+ try{const{error}=await db.auth.signInWithOtp({email:$('email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});
+  $('msg').textContent=!error?'Лист надіслано. Відкрий посилання з нього на цьому пристрої.':error.status==429?'Забагато листів. Спробуй за годину.':'Не вдалося надіслати лист: '+error.message}
+ catch{$('msg').textContent='Немає зв\'язку. Спробуй ще раз.'}
+ b.disabled=false};
+$('out').onclick=()=>db.auth.signOut({scope:'local'});
+if(window.supabase){
+ // публічний ключ: доступ до даних обмежують правила RLS у базі
+ db=supabase.createClient('https://fwfwuyxbmntqaxoabuyj.supabase.co','sb_publishable_WuaS8xs9-CSmV1Hm-0KbhA_ghryroht');
+ if(/error_description=/.test(location.hash)){$('msg').textContent='Посилання вже недійсне. Надішли собі нове.'}
+ db.auth.onAuthStateChange((_,s)=>setTimeout(()=>account(s?.user),0));
+ addEventListener('online',sync);document.addEventListener('visibilitychange',()=>document.hidden||sync());
+}else $('in').hidden=true;
 }</script></body></html>
